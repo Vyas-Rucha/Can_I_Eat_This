@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Can I Eat This? — Dietary Safety for Travelers</title>
+  <meta name="description" content="Instantly find out if a dish is safe for your diet. Check any restaurant dish against vegetarian, vegan, allergy, or religious dietary needs.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #0f1117;
+      --bg-card: #1a1d27;
+      --bg-card-border: #2a2d3e;
+      --bg-input: #12141c;
+      --safe-bg: linear-gradient(135deg, #1a7a4a 0%, #22c55e 100%);
+      --safe-solid: #16a34a;
+      --unsafe-bg: linear-gradient(135deg, #991b1b 0%, #ef4444 100%);
+      --unsafe-solid: #dc2626;
+      --uncertain-bg: linear-gradient(135deg, #b45309 0%, #f59e0b 100%);
+      --uncertain-solid: #d97706;
+      --text-light: #ffffff;
+      --text-main: #f1f5f9;
+      --text-muted: #64748b;
+      --text-soft: #94a3b8;
+      --border-color: #2a2d3e;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --pill-safe-bg: #1e3a2f;
+      --pill-safe-text: #4ade80;
+      --pill-unsafe-bg: #3b1515;
+      --pill-unsafe-text: #f87171;
+      --pill-uncertain-bg: #3b2808;
+      --pill-uncertain-text: #fbbf24;
+      font-size: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--bg-page);
+      background-image:
+        radial-gradient(ellipse at 20% 0%, rgba(99, 102, 241, 0.08) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 100%, rgba(34, 197, 94, 0.05) 0%, transparent 60%);
+      color: var(--text-main);
+      padding: 1.25rem 1rem 3rem;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    main {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    /* ===== APP HEADER ===== */
+    .app-header {
+      text-align: center;
+      padding: 1.5rem 0 0.5rem;
+    }
+
+    .app-logo {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .app-title {
+      font-size: 26px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #f1f5f9 0%, #a5b4fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.2;
+      letter-spacing: -0.5px;
+    }
+
+    .app-subtitle {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 0.4rem;
+      font-weight: 400;
+    }
+
+    /* ===== SETTINGS PANEL ===== */
+    .settings-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 0;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+
+    .settings-panel:focus-within {
+      border-color: var(--accent);
+    }
+
+    .settings-header {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-soft);
+      padding: 0.9rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s;
+    }
+    .settings-header:hover { background: rgba(255,255,255,0.03); }
+
+    .settings-header-left {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .settings-header-icon { font-size: 16px; }
+
+    .settings-arrow {
+      font-size: 12px;
+      color: var(--text-muted);
+      transition: transform 0.25s ease;
+    }
+    .settings-arrow.open { transform: rotate(180deg); }
+
+    .settings-content {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      padding: 0 1rem 1rem;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .settings-content.collapsed {
+      display: none;
+    }
+
+    .radio-label {
+      font-size: 15px;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      cursor: pointer;
+      padding: 0.45rem 0.5rem;
+      border-radius: 8px;
+      transition: background 0.15s;
+    }
+    .radio-label:hover { background: rgba(255,255,255,0.04); }
+
+    .radio-label input[type="radio"] {
+      accent-color: var(--accent);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .current-pref-badge {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(99, 102, 241, 0.12);
+      border-radius: 20px;
+      padding: 0.2rem 0.6rem;
+    }
+
+    .custom-allergy-input {
+      margin-top: 0.4rem;
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      font-size: 15px;
+      width: 100%;
+      display: none;
+      background: var(--bg-input);
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .custom-allergy-input::placeholder { color: var(--text-muted); }
+    .custom-allergy-input:focus { border-color: var(--accent); }
+    .custom-allergy-input.visible { display: block; }
+
+    /* ===== SEARCH AREA ===== */
+    .search-area {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 0.6rem;
+    }
+
+    .input-wrapper {
+      position: relative;
+      flex: 1;
+    }
+
+    #dish-input {
+      width: 100%;
+      padding: 0.875rem 1rem;
+      font-size: 16px;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      background: var(--bg-card);
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    #dish-input::placeholder { color: var(--text-muted); }
+    #dish-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+    }
+
+    #check-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 0.875rem 1.2rem;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    #check-btn:hover {
+      background: var(--accent-hover);
+      box-shadow: 0 4px 16px rgba(99, 102, 241, 0.35);
+    }
+    #check-btn:active { transform: scale(0.97); }
+    #check-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .quick-tests {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .quick-tests-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      width: 100%;
+    }
+
+    .quick-test-btn {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border-color);
+      color: var(--text-soft);
+      border-radius: 20px;
+      padding: 0.35rem 0.8rem;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .quick-test-btn:hover {
+      background: rgba(99, 102, 241, 0.1);
+      border-color: var(--accent);
+      color: var(--text-main);
+    }
+    .quick-test-btn:active { background: rgba(99,102,241,0.18); }
+
+    /* ===== ERROR MESSAGE ===== */
+    .error-msg {
+      color: #f87171;
+      font-size: 14px;
+      font-weight: 500;
+      text-align: center;
+      padding: 0.6rem 1rem;
+      background: rgba(239, 68, 68, 0.08);
+      border-radius: 8px;
+      border: 1px solid rgba(239, 68, 68, 0.2);
+      display: none;
+    }
+    .error-msg.visible { display: block; }
+
+    /* ===== RATE LIMIT BANNER ===== */
+    .rate-limit-banner {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 1.1rem 1.2rem;
+      background: rgba(251, 191, 36, 0.07);
+      border: 1px solid rgba(251, 191, 36, 0.22);
+      border-radius: 12px;
+      animation: fadeIn 0.3s ease;
+    }
+    .rate-limit-banner.visible { display: flex; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .rate-limit-top {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .rate-limit-icon { font-size: 20px; }
+    .rate-limit-text {
+      font-size: 14px;
+      font-weight: 600;
+      color: #fbbf24;
+    }
+    .rate-limit-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.5;
+    }
+    .countdown-ring-wrap {
+      position: relative;
+      width: 56px;
+      height: 56px;
+    }
+    .countdown-ring {
+      transform: rotate(-90deg);
+      width: 56px;
+      height: 56px;
+    }
+    .countdown-ring-bg {
+      fill: none;
+      stroke: rgba(251,191,36,0.15);
+      stroke-width: 4;
+    }
+    .countdown-ring-arc {
+      fill: none;
+      stroke: #fbbf24;
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-dasharray: 138.2; /* 2π×22 */
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 1s linear;
+    }
+    .countdown-num {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: #fbbf24;
+    }
+    .retry-now-btn {
+      background: rgba(251,191,36,0.13);
+      color: #fbbf24;
+      border: 1px solid rgba(251,191,36,0.3);
+      border-radius: 8px;
+      padding: 0.45rem 1.2rem;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .retry-now-btn:hover { background: rgba(251,191,36,0.22); }
+
+    /* ===== SKELETON LOADER ===== */
+    .skeleton-loader {
+      display: none;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .skeleton-card {
+      background: var(--bg-card);
+      border-radius: 16px;
+      border: 1px solid var(--border-color);
+      overflow: hidden;
+    }
+    .skel-banner {
+      height: 80px;
+      width: 100%;
+    }
+    .skel-body {
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .pulse {
+      animation: pulse 1.6s infinite ease-in-out;
+      background: linear-gradient(90deg, #1e2130 0%, #252838 50%, #1e2130 100%);
+      background-size: 200% 100%;
+      border-radius: 6px;
+    }
+    @keyframes pulse {
+      0% { background-position: 200% center; }
+      100% { background-position: -200% center; }
+    }
+    .skel-h { height: 20px; border-radius: 6px; }
+    .skel-h.w40 { width: 40%; }
+    .skel-h.w60 { width: 60%; }
+    .skel-h.w80 { width: 80%; }
+    .skel-h.w100 { width: 100%; }
+
+    /* ===== RESULT CARD ===== */
+    #result-card {
+      display: none;
+      background: var(--bg-card);
+      border-radius: 16px;
+      border: 1px solid var(--border-color);
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+      animation: slideUp 0.35s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Safety Banner */
+    .safety-indicator {
+      padding: 1.75rem 1.25rem;
+      text-align: center;
+      color: var(--text-light);
+      position: relative;
+      overflow: hidden;
+    }
+    .safety-indicator::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .safety-icon { font-size: 32px; display: block; margin-bottom: 0.4rem; }
+    .safety-text {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      position: relative;
+      z-index: 1;
+    }
+    .safety-dish-label {
+      font-size: 14px;
+      opacity: 0.8;
+      margin-top: 0.25rem;
+      font-weight: 400;
+      position: relative;
+      z-index: 1;
+    }
+
+    .status-safe    { background: var(--safe-bg); }
+    .status-unsafe  { background: var(--unsafe-bg); }
+    .status-uncertain { background: var(--uncertain-bg); }
+
+    /* Card Body */
+    .card-body {
+      padding: 1.25rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    /* Dish Identity */
+    .dish-identity {
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 1.1rem;
+    }
+    .dish-name {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 0.2rem;
+    }
+    .dish-cuisine {
+      font-size: 12px;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+    .dish-desc {
+      font-size: 15px;
+      color: var(--text-soft);
+      line-height: 1.55;
+    }
+
+    /* Section Labels */
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 0.4rem;
+    }
+
+    /* Reason */
+    .reason-box {
+      font-size: 15px;
+      font-weight: 400;
+      line-height: 1.6;
+      color: var(--text-soft);
+    }
+
+    /* Ingredients */
+    .ingredients-section { display: flex; flex-direction: column; }
+    .ingredients-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .ing-pill {
+      font-size: 13px;
+      padding: 0.35rem 0.75rem;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+    .ing-unsafe   { background: var(--pill-unsafe-bg);   color: var(--pill-unsafe-text); }
+    .ing-uncertain{ background: var(--pill-uncertain-bg); color: var(--pill-uncertain-text); }
+    .ing-safe     { background: var(--pill-safe-bg);     color: var(--pill-safe-text); }
+
+    /* Confidence */
+    .confidence-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .confidence-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .conf-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: 20px;
+    }
+    .conf-high   { background: rgba(74, 222, 128, 0.12); color: #4ade80; }
+    .conf-medium { background: rgba(251, 191, 36, 0.12); color: #fbbf24; }
+    .conf-low    { background: rgba(248, 113, 113, 0.12); color: #f87171; }
+    .confidence-warning {
+      font-size: 13px;
+      color: #f87171;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    /* Traveler Tip */
+    .traveler-tip {
+      background: rgba(99, 102, 241, 0.07);
+      border: 1px solid rgba(99, 102, 241, 0.18);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+      font-size: 14px;
+      color: var(--text-soft);
+      line-height: 1.55;
+    }
+    .traveler-tip-header {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 0.4rem;
+    }
+
+    /* Waiter Phrase */
+    .waiter-phrase {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .waiter-text {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-main);
+      line-height: 1.55;
+      word-break: break-word;
+    }
+    .copy-btn {
+      align-self: flex-start;
+      background: rgba(99, 102, 241, 0.15);
+      color: #a5b4fc;
+      border: 1px solid rgba(99, 102, 241, 0.25);
+      border-radius: 8px;
+      padding: 0.45rem 1rem;
+      font-size: 13px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.15s, color 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .copy-btn:hover { background: rgba(99, 102, 241, 0.25); color: #c7d2fe; }
+
+    /* Footer */
+    .app-footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      padding-top: 0.5rem;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 380px) {
+      .app-title { font-size: 22px; }
+      .safety-text { font-size: 19px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+
+    <!-- App Header -->
+    <header class="app-header">
+      <div class="app-logo">🍽️</div>
+      <h1 class="app-title">Can I Eat This?</h1>
+      <p class="app-subtitle">AI-powered dietary safety for travelers</p>
+    </header>
+
+    <!-- Settings Panel -->
+    <div class="settings-panel" id="settings-panel">
+      <div class="settings-header" id="settings-toggle" role="button" aria-expanded="false" aria-controls="settings-content">
+        <div class="settings-header-left">
+          <span class="settings-header-icon">⚙️</span>
+          <span>Dietary Preference</span>
+          <span class="current-pref-badge" id="current-pref-badge">Vegetarian</span>
+        </div>
+        <span class="settings-arrow" id="settings-arrow">▾</span>
+      </div>
+      <div class="settings-content collapsed" id="settings-content">
+        <label class="radio-label">
+          <input type="radio" name="preference" value="Vegetarian" checked> Vegetarian
+        </label>
+        <label class="radio-label">
+          <input type="radio" name="preference" value="Vegan"> Vegan
+        </label>
+        <label class="radio-label">
+          <input type="radio" name="preference" value="No pork"> No pork
+        </label>
+        <label class="radio-label">
+          <input type="radio" name="preference" value="No beef"> No beef
+        </label>
+        <label class="radio-label">
+          <input type="radio" name="preference" value="Gluten-free"> Gluten-free
+        </label>
+        <label class="radio-label">
+          <input type="radio" name="preference" value="Custom allergy"> Custom allergy ✏️
+        </label>
+        <input type="text" id="custom-allergy-input" class="custom-allergy-input" placeholder="e.g. peanuts, shellfish, gluten" autocomplete="off">
+      </div>
+    </div>
+
+    <!-- Search Area -->
+    <section class="search-area">
+      <div class="input-row">
+        <div class="input-wrapper">
+          <input type="text" id="dish-input" placeholder="Type a dish or menu text…" autocomplete="off" autocorrect="off" spellcheck="false">
+        </div>
+        <button id="check-btn" onclick="submitDish(document.getElementById('dish-input').value)">
+          <span id="btn-icon">🔍</span>
+          <span id="btn-label">Check</span>
+        </button>
+      </div>
+
+      <div class="quick-tests">
+        <span class="quick-tests-label">Try:</span>
+        <button class="quick-test-btn" onclick="quickTest('Ramen')">🍜 Ramen</button>
+        <button class="quick-test-btn" onclick="quickTest('Croissant')">🥐 Croissant</button>
+        <button class="quick-test-btn" onclick="quickTest('Pad Thai')">🫕 Pad Thai</button>
+        <button class="quick-test-btn" onclick="quickTest('Dal Makhani')">🍛 Dal Makhani</button>
+        <button class="quick-test-btn" onclick="quickTest('Tiramisu')">🍮 Tiramisu</button>
+      </div>
+
+      <div id="error-container" class="error-msg" role="alert"></div>
+
+      <!-- Rate Limit Banner -->
+      <div id="rate-limit-banner" class="rate-limit-banner" role="status" aria-live="polite">
+        <div class="rate-limit-top">
+          <span class="rate-limit-icon">⏳</span>
+          <span class="rate-limit-text">Gemini is rate-limited — auto-retrying…</span>
+        </div>
+        <div class="countdown-ring-wrap">
+          <svg class="countdown-ring" viewBox="0 0 56 56">
+            <circle class="countdown-ring-bg" cx="28" cy="28" r="22"/>
+            <circle class="countdown-ring-arc" id="countdown-arc" cx="28" cy="28" r="22"/>
+          </svg>
+          <div class="countdown-num" id="countdown-num">30</div>
+        </div>
+        <p class="rate-limit-sub">Retrying automatically · free tier limit hit<br>or <button class="retry-now-btn" id="retry-now-btn">Retry Now</button></p>
+      </div>
+    </section>
+
+    <!-- Loading Skeleton -->
+    <div class="skeleton-loader" id="skeleton-loader" aria-live="polite" aria-label="Loading…">
+      <div class="skeleton-card">
+        <div class="skel-banner pulse"></div>
+        <div class="skel-body">
+          <div class="skel-h w40 pulse"></div>
+          <div class="skel-h w80 pulse"></div>
+          <div class="skel-h w60 pulse"></div>
+          <div class="skel-h w100 pulse"></div>
+          <div class="skel-h w80 pulse"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Result Card -->
+    <article id="result-card" aria-live="polite">
+      <div id="safety-ind" class="safety-indicator">
+        <span class="safety-icon" id="safety-icon"></span>
+        <div class="safety-text" id="safety-title"></div>
+        <div class="safety-dish-label" id="safety-dish-label"></div>
+      </div>
+
+      <div class="card-body">
+        <div class="dish-identity">
+          <div class="dish-cuisine" id="res-cuisine"></div>
+          <div class="dish-name" id="res-dish-name"></div>
+          <div class="dish-desc" id="res-desc"></div>
+        </div>
+
+        <div>
+          <div class="section-label">Assessment</div>
+          <div class="reason-box" id="res-reason"></div>
+        </div>
+
+        <div id="ing-section" class="ingredients-section" style="display:none">
+          <div class="section-label">Ingredients Breakdown</div>
+          <div class="ingredients-list" id="res-ingredients"></div>
+        </div>
+
+        <div class="confidence-box" id="conf-section">
+          <div class="confidence-row">
+            <span class="section-label" style="margin-bottom:0">Confidence</span>
+            <span class="conf-badge" id="res-conf-badge"></span>
+          </div>
+          <div class="confidence-warning" id="res-conf-warning" style="display:none">
+            ⚠️ Recipes vary — confirm with staff
+          </div>
+        </div>
+
+        <div class="traveler-tip" id="res-tip" style="display:none">
+          <div class="traveler-tip-header">💡 Traveler Tip</div>
+          <div id="res-tip-text"></div>
+        </div>
+
+        <div class="waiter-phrase" id="waiter-section" style="display:none">
+          <div class="section-label">Ask the Waiter</div>
+          <div class="waiter-text" id="res-waiter"></div>
+          <button class="copy-btn" id="copy-btn" onclick="copyWaiterPhrase()">
+            <span id="copy-icon">📋</span>
+            <span id="copy-label">Copy Phrase</span>
+          </button>
+        </div>
+      </div>
+    </article>
+
+    <footer class="app-footer">Powered by Grok AI · Always verify with restaurant staff</footer>
+
+  </main>
+
+  <script>
+    // ── Elements ──
+    const dishInput         = document.getElementById('dish-input');
+    const checkBtn          = document.getElementById('check-btn');
+    const btnLabel          = document.getElementById('btn-label');
+    const btnIcon           = document.getElementById('btn-icon');
+    const customAllergyInput= document.getElementById('custom-allergy-input');
+    const prefRadios        = document.querySelectorAll('input[name="preference"]');
+    const settingsToggle    = document.getElementById('settings-toggle');
+    const settingsContent   = document.getElementById('settings-content');
+    const settingsArrow     = document.getElementById('settings-arrow');
+    const currentPrefBadge  = document.getElementById('current-pref-badge');
+    const errorContainer    = document.getElementById('error-container');
+    const skeletonLoader    = document.getElementById('skeleton-loader');
+    const resultCard        = document.getElementById('result-card');
+
+    // Result DOM nodes
+    const safetyInd     = document.getElementById('safety-ind');
+    const safetyIcon    = document.getElementById('safety-icon');
+    const safetyTitle   = document.getElementById('safety-title');
+    const safetyDishLbl = document.getElementById('safety-dish-label');
+    const resDishName   = document.getElementById('res-dish-name');
+    const resCuisine    = document.getElementById('res-cuisine');
+    const resDesc       = document.getElementById('res-desc');
+    const resReason     = document.getElementById('res-reason');
+    const resIngredients= document.getElementById('res-ingredients');
+    const resConfBadge  = document.getElementById('res-conf-badge');
+    const resConfWarning= document.getElementById('res-conf-warning');
+    const resTipEl      = document.getElementById('res-tip');
+    const resTipText    = document.getElementById('res-tip-text');
+    const resWaiter     = document.getElementById('res-waiter');
+
+    // ── Settings ──
+    function getCurrentPref() {
+      return document.querySelector('input[name="preference"]:checked')?.value || 'Vegetarian';
+    }
+
+    function updatePrefBadge() {
+      const pref = getCurrentPref();
+      currentPrefBadge.textContent = pref === 'Custom allergy' ? '✏️ Custom' : pref;
+    }
+
+    function toggleCustomAllergy() {
+      if (getCurrentPref() === 'Custom allergy') {
+        customAllergyInput.classList.add('visible');
+        customAllergyInput.focus();
+      } else {
+        customAllergyInput.classList.remove('visible');
+      }
+    }
+
+    function initSettings() {
+      const savedPref   = localStorage.getItem('ciet_preference');
+      const savedAllergy= localStorage.getItem('ciet_allergy');
+
+      if (savedPref) {
+        const radio = document.querySelector(`input[name="preference"][value="${savedPref}"]`);
+        if (radio) radio.checked = true;
+      }
+      if (savedAllergy) {
+        customAllergyInput.value = savedAllergy;
+      }
+      updatePrefBadge();
+      toggleCustomAllergy();
+    }
+
+    settingsToggle.addEventListener('click', () => {
+      const isCollapsed = settingsContent.classList.toggle('collapsed');
+      settingsArrow.classList.toggle('open', !isCollapsed);
+      settingsToggle.setAttribute('aria-expanded', String(!isCollapsed));
+    });
+
+    prefRadios.forEach(radio => {
+      radio.addEventListener('change', () => {
+        toggleCustomAllergy();
+        updatePrefBadge();
+        localStorage.setItem('ciet_preference', radio.value);
+      });
+    });
+
+    customAllergyInput.addEventListener('input', (e) => {
+      localStorage.setItem('ciet_allergy', e.target.value);
+    });
+
+    // ── Input Handling ──
+    window.addEventListener('load', () => {
+      initSettings();
+      dishInput.focus();
+    });
+
+    dishInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') submitDish(dishInput.value);
+    });
+
+    function quickTest(dishName) {
+      dishInput.value = dishName;
+      submitDish(dishName);
+    }
+
+    // ── API Call ──
+    async function submitDish(dish) {
+      dish = dish.trim();
+      const preference = getCurrentPref();
+      const allergy    = customAllergyInput.value.trim();
+
+      if (!dish) {
+        dishInput.focus();
+        return;
+      }
+      if (preference === 'Custom allergy' && !allergy) {
+        showError('Please type your custom allergy first.');
+        settingsContent.classList.remove('collapsed');
+        settingsArrow.classList.add('open');
+        customAllergyInput.focus();
+        return;
+      }
+
+      // UX – start
+      dishInput.blur();
+      hideError();
+      resultCard.style.display = 'none';
+      skeletonLoader.style.display = 'flex';
+      settingsContent.classList.add('collapsed');
+      settingsArrow.classList.remove('open');
+      setButtonLoading(true);
+
+      try {
+        const res = await fetch('/api/analyze', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ dish, preference, allergy })
+        });
+
+        const data = await res.json();
+
+        if (res.status === 429) {
+          skeletonLoader.style.display = 'none';
+          setButtonLoading(false);
+          startRateLimitCountdown(dish, preference, allergy);
+          return;
+        }
+        if (!res.ok) {
+          throw new Error(data.error || 'Failed to analyze dish');
+        }
+
+        renderResult(data, dish);
+      } catch (err) {
+        showError(err.message || 'Something went wrong. Please try again.');
+      } finally {
+        skeletonLoader.style.display = 'none';
+        setButtonLoading(false);
+      }
+    }
+
+    function setButtonLoading(loading) {
+      checkBtn.disabled = loading;
+      if (loading) {
+        btnIcon.textContent  = '⏳';
+        btnLabel.textContent = 'Checking…';
+      } else {
+        btnIcon.textContent  = '🔍';
+        btnLabel.textContent = 'Check';
+      }
+    }
+
+    // ── Render ──
+    function renderResult(data, rawInput) {
+      const verdictMap = {
+        'safe':     { class: 'status-safe',      icon: '✅', text: 'SAFE TO EAT' },
+        'unsafe':   { class: 'status-unsafe',    icon: '🚫', text: 'DO NOT EAT' },
+        'uncertain':{ class: 'status-uncertain', icon: '⚠️', text: 'VERIFY FIRST' }
+      };
+
+      const vStatus = (data.verdict || 'uncertain').toLowerCase();
+      const vData   = verdictMap[vStatus] || verdictMap['uncertain'];
+
+      // Safety banner
+      safetyInd.className = 'safety-indicator ' + vData.class;
+      safetyIcon.textContent  = vData.icon;
+      safetyTitle.textContent = vData.text;
+
+      // Build display name
+      const engName  = data.dish_name_english || rawInput;
+      const origName = data.dish_name_original;
+      const hasOrig  = origName && origName !== engName && origName.toLowerCase() !== engName.toLowerCase();
+      safetyDishLbl.textContent = hasOrig ? `${engName} · ${origName}` : engName;
+
+      // Identity
+      resCuisine.textContent  = data.cuisine || 'Unknown Cuisine';
+      resDishName.textContent  = engName;
+      resDesc.textContent      = data.description || '';
+
+      // Reason
+      resReason.textContent = data.reason || '';
+
+      // Ingredients
+      resIngredients.innerHTML = '';
+      const ings = data.ingredients;
+      if (ings && ings.length > 0) {
+        const order = { 'unsafe': 1, 'uncertain': 2, 'safe': 3 };
+        const sorted= [...ings].sort((a, b) => (order[a.status]||4) - (order[b.status]||4));
+        sorted.forEach(ing => {
+          const pill = document.createElement('span');
+          pill.className = 'ing-pill ing-' + (ing.status || 'safe');
+          pill.textContent= ing.note ? `${ing.name} (${ing.note})` : ing.name;
+          resIngredients.appendChild(pill);
+        });
+        document.getElementById('ing-section').style.display = 'flex';
+      } else {
+        document.getElementById('ing-section').style.display = 'none';
+      }
+
+      // Confidence
+      const conf = (data.confidence || 'medium').toLowerCase();
+      resConfBadge.textContent = conf.charAt(0).toUpperCase() + conf.slice(1);
+      resConfBadge.className   = `conf-badge conf-${conf}`;
+      resConfWarning.style.display = (conf === 'low' || conf === 'medium') ? 'flex' : 'none';
+
+      // Tip
+      if (data.traveler_tip) {
+        resTipText.textContent   = data.traveler_tip;
+        resTipEl.style.display   = 'block';
+      } else {
+        resTipEl.style.display   = 'none';
+      }
+
+      // Waiter Phrase
+      if (data.ask_waiter) {
+        resWaiter.textContent = data.ask_waiter;
+        document.getElementById('waiter-section').style.display = 'flex';
+        document.getElementById('copy-label').textContent = 'Copy Phrase';
+        document.getElementById('copy-icon').textContent  = '📋';
+      } else {
+        document.getElementById('waiter-section').style.display = 'none';
+      }
+
+      resultCard.style.display = 'block';
+      resultCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // ── Helpers ──
+    function showError(msg) {
+      errorContainer.textContent = msg;
+      errorContainer.classList.add('visible');
+    }
+    function hideError() {
+      errorContainer.textContent = '';
+      errorContainer.classList.remove('visible');
+    }
+
+    // ── Rate Limit Countdown ──
+    let _countdownTimer = null;
+
+    function startRateLimitCountdown(dish, preference, allergy, seconds = 30) {
+      // Clear any existing countdown
+      if (_countdownTimer) { clearInterval(_countdownTimer); _countdownTimer = null; }
+
+      hideError();
+      const banner = document.getElementById('rate-limit-banner');
+      const numEl  = document.getElementById('countdown-num');
+      const arcEl  = document.getElementById('countdown-arc');
+      const retryBtn = document.getElementById('retry-now-btn');
+      const circumference = 138.2;
+
+      let remaining = seconds;
+
+      function updateDisplay() {
+        numEl.textContent = remaining;
+        const offset = circumference * (1 - remaining / seconds);
+        arcEl.style.strokeDashoffset = offset;
+      }
+
+      function doRetry() {
+        clearInterval(_countdownTimer);
+        _countdownTimer = null;
+        banner.classList.remove('visible');
+        submitDish(dish);
+      }
+
+      retryBtn.onclick = doRetry;
+      updateDisplay();
+      banner.classList.add('visible');
+
+      _countdownTimer = setInterval(() => {
+        remaining--;
+        updateDisplay();
+        if (remaining <= 0) doRetry();
+      }, 1000);
+    }
+
+    async function copyWaiterPhrase() {
+      const text = resWaiter.textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        document.getElementById('copy-icon').textContent  = '✅';
+        document.getElementById('copy-label').textContent = 'Copied!';
+        setTimeout(() => {
+          document.getElementById('copy-icon').textContent  = '📋';
+          document.getElementById('copy-label').textContent = 'Copy Phrase';
+        }, 2500);
+      } catch (_) {
+        // Fallback for older browsers
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+{
+  "dish_name_english": "Pizza",
+  "dish_name_original": "Pizza",
+  "cuisine": "Italian",
+  "description": "A classic Italian dish consisting of a flattened base of leavened wheat-based dough topped with tomatoes, cheese, and often various other ingredients, baked at a high temperature.",
+  "verdict": "uncertain",
+  "confidence": "medium",
+  "reason": "While many pizzas are vegetarian-friendly (e.g., Margherita, Vegetariana), the dish 'Pizza' broadly encompasses varieties that include meat toppings (e.g., pepperoni, ham, sausage) or fish (e.g., anchovies). Additionally, some cheeses may contain animal rennet, which is not vegetarian.",
+  "ingredients": [
+    {
+      "name": "Dough",
+      "status": "safe",
+      "note": "Typically made from flour, water, yeast, salt, and olive oil. Lard is very uncommon in standard pizza dough but always worth a quick check if unsure."
+    },
+    {
+      "name": "Tomato Sauce",
+      "status": "safe",
+      "note": "Usually made from tomatoes, herbs, and spices. Rarely contains animal products, but always good to confirm."
+    },
+    {
+      "name": "Cheese",
+      "status": "uncertain",
+      "note": "Most mozzarella used on pizza is vegetarian (made with microbial rennet), but some traditional cheeses, especially in artisanal settings, might use animal rennet."
+    },
+    {
+      "name": "Toppings",
+      "status": "uncertain",
+      "note": "Can range from safe vegetarian options (vegetables, mushrooms, olives) to unsafe non-vegetarian options (pepperoni, ham, sausage, anchovies, chicken)."
+    }
+  ],
+  "traveler_tip": "Always specify 'vegetarian' or 'no meat/fish' when ordering pizza. Look for specific vegetarian options like 'Margherita' (tomato, mozzarella, basil) or 'Vegetariana' (various vegetables). Be aware
